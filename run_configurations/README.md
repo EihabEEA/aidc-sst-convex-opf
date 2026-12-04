@@ -7,6 +7,16 @@ Every result of the paper comes from one optimization model whose studies differ
 
 The settings were read from the summary that each run writes. File paths are reduced to file names. Revision-2 runs that the paper no longer uses are left out: the r3 runs with priced shedding replace the hourly policy, the 17:00 restart and the 90-MVA days s02 and s04. The `revision` column of `studies.csv` tells which campaign a study belongs to.
 
+## Case-study configuration
+
+**Network and facility.** Both networks use MATPOWER data and typical-operation branch ratings from PGLib-OPF v23.07, documented by S. Babaeinejadsarookolaee et al. (2019). [The Power Grid Library for Benchmarking AC Optimal Power Flow Algorithms](https://arxiv.org/abs/1908.02788). The IEEE 14-bus baseline connects the facility at bus 9. The IEEE 118-bus scalability case uses bus 43 as the reference site. The 70-MW IT peak represents 27% of the 259-MW native load and 1.7% of the 4,242-MW native load, respectively. The battery is rated at 35 MW and 70 MWh. PV capacity is 5.6 MW. The daily ambient temperature cycle has a mean of 22 degrees Celsius and an amplitude of 8 degrees, peaking at 15:00. The repository's PARAMETERS.md gives the facility parameters and their sources.
+
+**Prices.** For July 13, 2026 (Pacific time), select the NP15 trading hub (TH_NP15_GEN-APND) from data/prices/caiso_rtm_lmp_1min.csv. The file also contains SP15. Each five-minute real-time price is held for five consecutive minutes. Divide the 1,440 NP15 prices by their daily mean and use the resulting profile to scale all generator offers. Its minimum is 0.659, so it preserves their merit order. The facility bill values net POI draw at the nodal price from network dispatch. The sequential benchmark schedules the facility using the published hourly NP15 day-ahead prices for the same date.
+
+**Workload.** Use the one-minute utilization column of the National Laboratory of the Rockies generative-AI colocation dataset at annual mean targets of 20%, 40%, 60% and 80%. Day 198 at 40% utilization is the nominal case. The four levels scale arrivals for the same job stream.
+
+**Scenario selection.** Apply fast-forward scenario reduction with the Wasserstein-1 distance to the 1,460 daily profiles to obtain ten weighted representative days (s01 through s10). For comparisons within each level, repeat the reduction on its 365 profiles and retain five days. Exclude any calendar date selected by either procedure at any level. The remaining 338 dates yield 1,352 out-of-sample profiles, including the nominal case. The selected days and weights are in data/workload/mc_scenarios/manifest.csv and the out-of-sample list is in data/workload/heldout.csv.
+
 ## Studies
 
 | Study | Paper items | Runs |
